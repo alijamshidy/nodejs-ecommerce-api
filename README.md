@@ -1,302 +1,172 @@
-# Node.js E-Commerce API
+# Node.js e-commerce API
 
-A comprehensive **Multi-Vendor E-Commerce Backend API** built with **Node.js, Express, and MongoDB** — covering three roles (**Admin, Seller, Customer**) with JWT auth, OTP login by email, product/category/collection management, cart & wishlist, orders, sales reports, a content CMS, Stripe Connect onboarding, and real-time chat over **Socket.IO**.
+An Express and MongoDB backend for a multi-vendor marketplace. It serves admins, sellers, and customers through a REST API and a Socket.IO chat server on the same port. The [multi-vendor-ecommerce](https://github.com/alijamshidy/multi-vendor-ecommerce) frontend consumes this API.
 
-> 📘 **Interactive API docs:** the full endpoint surface (~90 routes) is documented in an OpenAPI 3 spec served by Swagger UI at **[`/api-docs`](http://localhost:5000/api-docs)** once the server is running.
+![Swagger UI listing the marketplace endpoints](docs/screenshots/swagger.png)
 
----
+Once the server runs, Swagger UI is at [`http://localhost:5000/api-docs`](http://localhost:5000/api-docs) and the OpenAPI 3 JSON is at `/api-docs.json`.
 
-## 📸 Screenshots
+## Features
 
-| Interactive API docs — Swagger UI (`/api-docs`) |
-|-------------------------------------------------|
-| ![Swagger UI](docs/screenshots/swagger.png) |
+- Authentication: separate flows for admins and sellers, and for customers. Customers can also sign in with an email one-time password (OTP) and reset passwords by email
+- Catalog: products, categories, and collections with Cloudinary image uploads
+- Sellers: registration, admin approval, and activation or deactivation
+- Storefront: product search and filters, price range and latest products, reviews, cart, and wishlist
+- Orders: placement, history, and status updates for customers, sellers, and admins
+- Reports: sales reports for admins and for each seller
+- Content management: FAQ, header, slider, contact, and recommendation sections with public reads and authenticated edits
+- Chat: customer to seller, seller to admin, and admin to customer messaging through REST endpoints and Socket.IO events
+- Payments: Stripe Connect account creation for sellers
 
----
+## Tech stack
 
-## ✨ Features
+- [Node.js](https://nodejs.org/) 20 and [Express](https://expressjs.com/) 4
+- [MongoDB](https://www.mongodb.com/) with [Mongoose](https://mongoosejs.com/) 8
+- [Socket.IO](https://socket.io/) 4
+- [JSON Web Tokens](https://jwt.io/) and `bcrypt` for authentication
+- [Cloudinary](https://cloudinary.com/) and `formidable` for uploads
+- [Stripe](https://stripe.com/) and [Nodemailer](https://nodemailer.com/)
+- [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) for the API docs
 
-### 🔐 **Authentication**
-- Separate flows for **admins/sellers** and **customers** (register, login, logout)
-- **OTP login** for customers via email ([Nodemailer](https://nodemailer.com/) + SMTP)
-- Password reset (request/confirm)
-- **JWT** (7-day expiry) delivered as an HTTP-only cookie **and** accepted as a Bearer token
-- Password hashing with bcrypt
-
-### 🛍 **Catalog (Dashboard)**
-- Products CRUD + image update (Cloudinary)
-- Categories CRUD
-- Collections CRUD (with public storefront views)
-- Seller onboarding & management (approve/deactivate sellers)
-
-### 🏬 **Storefront (`/api/home`)**
-- Public: categories, products, price-range & latest products, product query/search, product details by slug
-- Customer reviews (submit/list)
-- Cart & wishlist with quantity inc/dec
-- Order placement, order history, and customer dashboard data
-
-### 📊 **Dashboards & Reports**
-- Admin orders + status updates
-- Seller orders + status updates
-- Sales reports for admin and per-seller
-
-### 💬 **Real-time Chat (Socket.IO + REST)**
-- Customer ↔ seller, seller ↔ admin, and admin ↔ customer messaging
-- REST endpoints for conversation history; Socket.IO events for live delivery
-
-### 📝 **Content CMS**
-- FAQ, header, slider, contact, and recommendations — public reads + authenticated CRUD, with image uploads
-
-### 💳 **Payments**
-- Stripe integration via **Stripe Connect** account linking for sellers
-
----
-
-## 🛠 Tech Stack
-
-- [Node.js](https://nodejs.org/) + [Express 4](https://expressjs.com/) — REST API
-- [MongoDB](https://www.mongodb.com/) + [Mongoose](https://mongoosejs.com/) — database
-- [JSON Web Token](https://jwt.io/) + [bcrypt](https://www.npmjs.com/package/bcrypt) + [cookie-parser](https://www.npmjs.com/package/cookie-parser) — auth
-- [Socket.IO 4](https://socket.io/) — real-time chat
-- [Cloudinary](https://cloudinary.com/) + [formidable](https://www.npmjs.com/package/formidable) — file uploads
-- [Stripe](https://stripe.com/) — seller payment onboarding (Connect)
-- [Nodemailer](https://nodemailer.com/) — OTP / email delivery
-- [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) — OpenAPI docs at `/api-docs`
-- [Docker](https://www.docker.com/) + Docker Compose — containerization
-- [moment](https://momentjs.com/) — date handling
-
----
-
-## 💻 Installation
+## Getting started
 
 ### Prerequisites
-- **Node.js 20+** (the Dockerfile uses `node:20-bookworm-slim`)
-- MongoDB (local or Atlas) — or just use Docker
-- A [Cloudinary](https://cloudinary.com/) account (product images)
-- A [Stripe](https://stripe.com/) account (seller Connect onboarding)
-- An SMTP account (customer OTP emails)
 
-### Quick Start (local)
+- Node.js 20 or later
+- A MongoDB instance (local or Atlas), or Docker
+- A Cloudinary account for image uploads
+- A Stripe account for seller onboarding
+- An SMTP account for OTP and password reset emails
 
-1. **Clone the repository:**
+### Run locally
+
+1. Clone the repository and install dependencies:
+
    ```bash
    git clone https://github.com/alijamshidy/nodejs-ecommerce-api.git
    cd nodejs-ecommerce-api
-   ```
-
-2. **Install dependencies:**
-   ```bash
    npm install
    ```
 
-3. **Set up environment variables:**
+2. Create the environment file and fill in your values:
+
    ```bash
    cp .env.example .env
    ```
-   Edit `.env` (see [Environment Variables](#-environment-variables)).
 
-4. **Seed the database (optional but recommended):**
+3. Seed demo data:
+
    ```bash
-   npm run seed          # insert demo data, skips non-empty collections
-   # npm run seed:force  # ⚠️ drops existing collections first, then seeds
+   npm run seed
    ```
 
-5. **Run the development server:**
+4. Start the server with nodemon:
+
    ```bash
    npm run dev
    ```
 
-The server starts at `http://localhost:5000`, with all routes under `/api` and Swagger UI at `/api-docs`.
+The API runs at `http://localhost:5000` and every REST route lives under `/api`.
 
-### Quick Start (Docker)
+`npm run seed` skips collections that already hold data. `npm run seed:force` drops the seeded collections first and then recreates them.
+
+### Run with Docker
 
 ```bash
 docker compose up --build
 ```
 
-This starts three services:
-- **`mongodb`** — `mongo:latest` on port 27017; mounts `./init_data` so the database auto-seeds on first volume initialization
-- **`backend`** — the API on port `5000` (`DB_URL` is forced to `mongodb://mongodb:27017/myapp_db`), waits for a healthy MongoDB
-- **`seed`** — one-shot `node seed/seed.js` seeding service
+Compose starts three services:
 
-> With Docker Compose, seeding is automatic — `npm run seed` is only needed for non-Docker setups.
+- `mongodb`: MongoDB on port 27017 with the `./init_data` folder mounted for first-time initialization
+- `seed`: a one-time job that runs `node seed/seed.js`
+- `backend`: the API on port 5000, started after MongoDB is healthy and seeding finishes. Compose sets `DB_URL` to `mongodb://mongodb:27017/myapp_db`
 
----
+Compose reads the other values from your `.env` file, so create it first.
 
-## ⚙ Environment Variables
+## Environment variables
 
-All variables are in [`.env.example`](.env.example):
+[`.env.example`](.env.example) lists every variable. The Cloudinary variable names are lowercase and must match exactly.
 
-```env
-# Server
-PORT=5000
+| Variable | Description |
+| --- | --- |
+| `PORT` | HTTP port. The frontend expects `5000` |
+| `DB_URL` | MongoDB connection string |
+| `SECRET` | Secret used to sign JWTs, which expire after 7 days |
+| `cloud_name`, `api_key`, `api_secret` | Cloudinary credentials |
+| `STRIPE_SECRET_KEY` | Stripe secret key for Connect onboarding |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server settings |
+| `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | SMTP credentials and sender address |
 
-# MongoDB connection string
-DB_URL=mongodb://localhost:27017/myapp_db
+## Demo accounts
 
-# JWT signing secret (tokens expire after 7 days — hardcoded in utils/tokenCreate.js)
-SECRET=change_me_to_a_long_random_string
+The seed data creates these accounts. All of them use the password `123456`.
 
-# Cloudinary (image storage) — note the lowercase names
-cloud_name=your_cloudinary_cloud_name
-api_key=your_cloudinary_api_key
-api_secret=your_cloudinary_api_secret
+| Role | Email |
+| --- | --- |
+| Admin | `a@admin.com` |
+| Seller | `seller1@test.com`, `seller2@test.com`, and so on. `seller2` starts with a `pending` status |
+| Customer | `customer1@test.com`, `customer2@test.com`, and so on |
 
-# Stripe (seller Connect onboarding)
-STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
+> [!WARNING]
+> These accounts exist for local development. Remove them before you deploy.
 
-# Email / OTP (SMTP)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-SMTP_FROM="Your Shop <your-email@gmail.com>"
+## Authentication
 
-# Optional — public website URL (used by payment controller)
-WEBSITE_URL=http://localhost:3000
-```
+The server accepts a JWT from the `accessToken` cookie, the `customerToken` cookie, or an `Authorization: Bearer` header, and reads the user role from the token. Protected routes answer `409` when the token is missing or invalid.
 
-> ⚠️ The Cloudinary variables are **lowercase** (`cloud_name`, `api_key`, `api_secret`) — they must match exactly.
-> CORS currently allows `http://localhost:3000` and `http://localhost:3001`.
+CORS allows credentials. Change the `cors` origins in `server.js` when you host a frontend somewhere other than `localhost:3000` or `localhost:3001`.
 
----
+## API overview
 
-## 📡 API Overview
+Swagger UI documents every route. This table lists the route groups:
 
-Base URL: `http://localhost:5000/api` — the full, filterable list lives at **`/api-docs`** (Swagger UI). Highlights:
+| Group | Example routes |
+| --- | --- |
+| Admin and seller auth | `POST /api/admin-login`, `POST /api/seller-register`, `POST /api/seller-login`, `GET /api/get-user`, `GET /api/logout` |
+| Customer auth | `POST /api/customer/customer-register`, `POST /api/customer/customer-login`, `POST /api/customer/send-otp`, `POST /api/customer/verify-otp` |
+| Storefront | `GET /api/home/get-product`, `GET /api/home/query-products`, `GET /api/home/product-details/:slug` |
+| Cart and wishlist | `POST /api/home/product/add-to-card`, `POST /api/home/product/add-to-wishlist` |
+| Orders | `POST /api/home/order/place-order`, `GET /api/admin-orders` |
+| Catalog management | `POST /api/product-add`, `POST /api/category-add`, `POST /api/collection-add` |
+| Sellers | `GET /api/get-sellers`, `POST /api/seller-status-update` |
+| Reports | `GET /api/admin/sales-report`, `GET /api/seller/sales-report/:sellerId` |
+| Content | `GET /api/faq`, `GET /api/slider`, and authenticated writes under `/api/content/*` |
+| Payments | `GET /api/payment/create-stripe-connect-account` |
 
-### Authentication
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/admin-login` | Admin login | ❌ |
-| POST | `/seller-register` | Register a seller | ❌ |
-| POST | `/seller-login` | Seller login | ❌ |
-| GET | `/get-user` | Current user | ✅ |
-| POST | `/profile-image-upload` | Upload profile image | ✅ |
-| POST | `/profile-info-add` | Update profile info | ✅ |
-| GET | `/logout` | Logout | ✅ |
-| POST | `/customer/customer-register` | Customer registration | ❌ |
-| POST | `/customer/customer-login` | Customer login | ❌ |
-| POST | `/customer/send-otp` | Send OTP by email | ❌ |
-| POST | `/customer/verify-otp` | Verify OTP → login | ❌ |
-| POST | `/customer/reset-password-request` | Request password reset | ❌ |
-| POST | `/customer/reset-password-confirm` | Confirm password reset | ❌ |
+### Socket.IO events
 
-### Storefront (`/api/home/...`)
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/home/get-category` | Public categories | ❌ |
-| GET | `/home/get-product` | Public products | ❌ |
-| GET | `/home/query-products` | Search / filter products | ❌ |
-| GET | `/home/product-details/:slug` | Product details by slug | ❌ |
-| GET | `/home/collections` / `/home/collection/:slug` | Public collections | ❌ |
-| POST | `/home/customer/submit-review` | Submit a product review | ✅ |
-| POST | `/home/product/add-to-card` | Add to cart | ✅ |
-| GET | `/home/product/get-card-products/:userId` | View cart | ✅ |
-| PUT | `/home/product/quantity-inc/:card_id` / `quantity-dec/:card_id` | Change quantity | ✅ |
-| POST | `/home/product/add-to-wishlist` | Add to wishlist | ✅ |
-| POST | `/home/order/place-order` | Place an order | ✅ |
-| GET | `/home/customer/get-orders/:customerId/:status` | Order history | ✅ |
-| GET | `/home/customer/get-order-details/:orderId` | Order details | ✅ |
+Clients connect to the same port as the REST API. The server handles these events:
 
-### Dashboard (Admin / Seller)
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/product-add` / `/product-update` / `POST /product-image-update` | Manage products | ✅ |
-| DELETE | `/product-delete/:productId` | Delete product | ✅ |
-| POST | `/category-add` / `GET /category-get` / … | Manage categories | ✅ |
-| POST | `/collection-add` / … | Manage collections | ✅ |
-| GET | `/request-seller-get` / `GET /get-sellers` | Seller management | ✅ |
-| POST | `/seller-status-update` | Approve / deactivate seller | ✅ |
-| GET | `/admin-orders` / `GET /admin/order/:orderId` | Admin orders | ✅ |
-| PUT | `/admin/order-status/update/:orderId` | Update order status | ✅ |
-| GET | `/seller/orders/:sellerId` | Seller's orders | ✅ |
-| GET | `/admin/sales-report` / `GET /seller/sales-report/:sellerId` | Sales reports | ✅ |
+- `add_user`, `add_seller`, `add_admin`: register a connected customer, seller, or admin
+- `send_customer_message`, `send_seller_message`: relay messages between a customer and a seller
+- `send_message_admin_to_seller`, `send_message_seller_to_admin`: relay messages between an admin and a seller
+- `send_message_admin_to_customer`, `send_message_customer_to_admin`: relay messages between an admin and a customer
 
-### Chat (`/api/chat/...`) & Content (`/api/content/...`)
-- **Chat:** customer/seller/admin conversation endpoints (`/chat/customer/add-customer-friend`, `/chat/seller/get-customers/:sellerId`, `/chat/message-send-seller-admin`, …) plus Socket.IO events (`add_user`, `send_seller_message`, `send_customer_message`, …)
-- **Content CMS:** public reads at `/faq`, `/header`, `/slider`, `/contact`, `/recommendations` (also under `/home/`), and authenticated CRUD under `/content/faq`, `/content/header`, `/content/slider`, `/content/contact`, `/content/recommendation`
+The server tracks online users in memory and broadcasts the `activeSeller` list whenever someone connects or disconnects.
 
-### Payments
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/payment/create-stripe-connect-account` | Stripe Connect account linking for sellers | ✅ |
-
-> ℹ️ Auth tokens are sent either via the HTTP-only cookie (set at login) or an `Authorization: Bearer <token>` header.
-
----
-
-## 🧪 Seeded Test Accounts
-
-After seeding (`npm run seed` / Docker auto-seed):
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `a@admin.com` | `123456` |
-| Seller | `seller1@test.com`, `seller2@test.com`, … | `123456` |
-| Customer | `customer1@test.com`, `customer2@test.com`, … | `123456` |
-
-> ⚠️ Demo credentials only — never use them in production.
-
----
-
-## 📁 Folder Structure
-
-```
-nodejs-ecommerce-api/
-├── server.js               # Express app + Socket.IO bootstrap
-├── controllers/            # auth, chat/, content/, dashboard/, home/, order/, payment/
-├── models/                 # Mongoose schemas (Chat/, content/, ...)
-├── routes/                 # 13 route files (auth, content/, dashboard/, home/, order/, payment/)
-├── middlewares/            # authMiddleware (JWT verification, sets req.role)
-├── utils/                  # tokenCreate, cloudinary, sendEmail, ...
-├── seed/                   # seed.js (+ --force flag), generate-init.js
-├── init_data/              # Initial seed data (auto-mounted in Docker)
-├── docs/                   # swagger.js + openapi/ (OpenAPI 3 spec)
-├── Dockerfile
-├── docker-compose.yml
-└── .env.example
-```
-
----
-
-## 📦 Available Scripts
+## Scripts
 
 | Script | Description |
-|--------|-------------|
-| `npm run dev` | Start dev server with nodemon |
-| `npm start` | Start production server (`node server.js`) |
-| `npm run seed` | Seed database (insert-only, skips non-empty collections) |
-| `npm run seed:force` | ⚠️ Drop all collections, then seed from scratch |
+| --- | --- |
+| `npm run dev` | Start the server with nodemon |
+| `npm start` | Start the server with Node.js |
+| `npm run seed` | Seed demo data and skip collections that hold data |
+| `npm run seed:force` | Drop the seeded collections and seed again |
 | `npm run seed:generate` | Regenerate `seed/init.js` from `seed/build-data.js` |
 
----
+## Project structure
 
-## 🤝 Contributing
+```text
+server.js        Express app, Socket.IO handlers, and route mounting
+routes/          Express routers
+controllers/     Request handlers grouped by domain
+models/          Mongoose schemas
+middlewares/     JWT verification
+utils/           Token, email, database, and query helpers
+seed/            Seed scripts and data builders
+init_data/       Initialization data mounted into the Docker MongoDB container
+docs/            Swagger setup and OpenAPI path definitions
+```
 
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📜 License
-
-This project is **private** and all rights are reserved.
-
----
-
-## 🆘 Support
-
-For support, please open an issue or contact the maintainer.
-
----
-
-## 🏷 Topics
-
-`nodejs`, `express`, `mongodb`, `mongoose`, `ecommerce`, `multi-vendor`, `api`, `rest-api`, `jwt-authentication`, `socket-io`, `stripe`, `cloudinary`, `swagger`, `docker`, `backend`
+[`AGENTS.md`](AGENTS.md) documents conventions for contributors and AI coding agents.
